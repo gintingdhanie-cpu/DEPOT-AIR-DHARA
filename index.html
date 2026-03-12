@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Dhara - Official Babelan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { --primary: #0284c7; --dark: #0f172a; --bg: #f8fafc; --success: #22c55e; --danger: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--dark); padding-bottom: 150px; }
+        
+        /* Header & Banner */
+        header { background: white; padding: 1.2rem 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; }
+        .logo h1 { font-size: 1.2rem; font-weight: 900; color: var(--primary); }
+        .tagline { font-size: 0.65rem; color: #64748b; font-weight: 600; margin-top: -2px; }
+        .fast-banner { background: var(--primary); color: white; text-align: center; padding: 8px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.5px; }
+
+        /* Hero & Address */
+        .hero { background: linear-gradient(135deg, var(--dark), #1e293b); color: white; margin: 15px; padding: 30px 20px; border-radius: 30px; }
+        .hero h2 { font-size: 1.5rem; margin-bottom: 10px; }
+        .address-box { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 20px; font-size: 0.8rem; margin-top: 15px; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-maps { display: inline-flex; align-items: center; gap: 8px; background: #22c55e; color: white; padding: 10px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; margin-top: 15px; font-size: 0.85rem; }
+
+        /* Product Cards */
+        .container { max-width: 800px; margin: 0 auto; padding: 0 15px; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px; }
+        .card { background: white; border-radius: 25px; overflow: hidden; border: 1px solid #e2e8f0; text-align: center; padding-bottom: 15px; transition: 0.3s; position: relative; }
+        .img-box { width: 100%; aspect-ratio: 1; overflow: hidden; background: #eee; position: relative; }
+        .img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .out-label { position: absolute; inset: 0; background: rgba(0,0,0,0.6); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; }
+        
+        .p-name { font-weight: 800; font-size: 0.9rem; margin: 12px 0 5px; }
+        .p-price { color: var(--primary); font-weight: 800; margin-bottom: 12px; }
+        .btn-add { background: var(--dark); color: white; border: none; padding: 10px 20px; border-radius: 15px; font-weight: 700; cursor: pointer; width: 85%; }
+        .btn-add:disabled { background: #cbd5e1; cursor: not-allowed; }
+        .badge-cod { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 6px; font-size: 0.6rem; font-weight: 800; margin-bottom: 5px; display: inline-block; }
+
+        /* Admin Styles */
+        .admin-fab { position: fixed; top: 130px; right: 20px; width: 45px; height: 45px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.1); cursor: pointer; z-index: 99; border: 1px solid #ddd; }
+        #admin-panel { display: none; position: fixed; inset: 0; background: white; z-index: 1000; padding: 25px; overflow-y: auto; }
+        .admin-item { background: #f1f5f9; padding: 15px; border-radius: 15px; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+
+        /* Footer Checkout */
+        .checkout { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 450px; background: var(--primary); color: white; padding: 1.2rem; border-radius: 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); z-index: 500; cursor: pointer; }
+
+        @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>TOKO DHARA</h1>
+            <p class="tagline">"Pelayanan Cepat, Harga Sahabat, Kualitas Terawat."</p>
+        </div>
+        <div id="status-toko" style="font-size: 0.7rem; font-weight: 800;">● MEMUAT...</div>
+    </header>
+    <div class="fast-banner">🚀 KIRIMAN SAMPAI SAAT ITU JUGA!</div>
+
+    <div class="admin-fab" onclick="openAdmin()"><i data-lucide="settings" size="20"></i></div>
+
+    <div id="admin-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h2>Admin Panel</h2>
+            <button onclick="closeAdmin()" style="padding:8px 15px; border-radius:10px; border:none; background:var(--danger); color:white; font-weight:800;">TUTUP</button>
+        </div>
+        
+        <div id="admin-form" style="margin-bottom:20px; padding:15px; border:2px dashed var(--primary); border-radius:15px;">
+            <h4 style="margin-bottom:10px;">Tambah Barang Baru</h4>
+            <input type="text" id="new-name" placeholder="Nama Barang" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:10px;">
+            <input type="number" id="new-price" placeholder="Harga" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:10px;">
+            <button onclick="addProduct()" style="width:100%; background:var(--primary); color:white; border:none; padding:12px; border-radius:10px; font-weight:800;">SIMPAN BARANG</button>
+        </div>
+        <div id="admin-list"></div>
+    </div>
+
+    <div class="container">
+        <div class="hero">
+            <p style="font-size: 0.75rem; opacity: 0.8; font-weight: 700;">OFFICIAL STORE</p>
+            <h2>Agen Galon & Gas Babelan</h2>
+            <div class="address-box">
+                <i data-lucide="map-pin" size="14"></i> <b>Lokasi Kami:</b><br>
+                Kp. Wates, Kedungjaya, Babelan, Bekasi (Dekat Pertamina)
+            </div>
+            <a href="https://maps.google.com" target="_blank" class="btn-maps">
+                <i data-lucide="navigation"></i> Petunjuk Arah
+            </a>
+        </div>
+
+        <div style="margin: 0 10px 20px; background: white; padding: 15px; border-radius: 20px; border: 1px solid #e2e8f0;">
+            <input type="text" id="c-name" placeholder="Nama Anda" style="width:100%; padding:12px; border-radius:12px; border:1px solid #eee; margin-bottom:10px; font-weight:600;">
+            <input type="text" id="c-addr" placeholder="Blok / No Rumah" style="width:100%; padding:12px; border-radius:12px; border:1px solid #eee; font-weight:600;">
+        </div>
+
+        <div class="grid" id="product-grid"></div>
+    </div>
+
+    <div class="checkout" id="cart-bar" style="display:none;" onclick="orderNow()">
+        <div>
+            <p id="c-qty" style="font-size: 0.7rem; font-weight:800; text-transform:uppercase;">0 Barang</p>
+            <h2 id="c-total">Rp 0</h2>
+        </div>
+        <div id="btn-text-order" style="background:white; color:var(--primary); padding:10px 20px; border-radius:15px; font-weight:900;">PESAN SEKARANG</div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const initial = [
+            { id: 1, name: "Air Isi Ulang", price: 5000, img: "https://i.ibb.co.com/fGnRJzGs/Galon-air-isi-ulang-AQUA-wallpaper-Aesthetic.jpg", stock: true },
+            { id: 2, name: "Gas LPG 3kg", price: 20000, img: "https://i.ibb.co.com/YCRxyMp/download.jpg", stock: true }
+        ];
+
+        let db = JSON.parse(localStorage.getItem('dhara_v11')) || initial;
+        let cart = [];
+
+        function render() {
+            const grid = document.getElementById('product-grid');
+            const alist = document.getElementById('admin-list');
+            grid.innerHTML = ''; alist.innerHTML = '';
+
+            db.forEach(p => {
+                // Tampilan Depan
+                grid.innerHTML += `
+                    <div class="card" style="${!p.stock ? 'opacity:0.7' : ''}">
+                        <div class="img-box">
+                            <img src="${p.img}">
+                            ${!p.stock ? '<div class="out-label">HABIS</div>' : ''}
+                        </div>
+                        <div style="padding:10px;">
+                            <span class="badge-cod">BISA COD</span>
+                            <p class="p-name">${p.name}</p>
+                            <p class="p-price">Rp ${p.price.toLocaleString('id-ID')}</p>
+                            <button class="btn-add" onclick="add(${p.id})" ${!p.stock ? 'disabled' : ''}>
+                                ${p.stock ? 'Tambah' : 'Kosong'}
+                            </button>
+                        </div>
+                    </div>`;
+                
+                // Tampilan Admin
+                alist.innerHTML += `
+                    <div class="admin-item">
+                        <div style="display:flex; justify-content:space-between;">
+                            <b>${p.name}</b>
+                            <button onclick="delProduct(${p.id})" style="color:var(--danger); border:none; background:none; font-weight:800;">Hapus</button>
+                        </div>
+                        <div style="margin-top:10px; font-size:0.8rem;">
+                            Harga: <input type="number" value="${p.price}" onchange="upPrice(${p.id}, this.value)" style="width:100px; padding:5px;"><br><br>
+                            Stok: 
+                            <select onchange="upStock(${p.id}, this.value)" style="padding:5px;">
+                                <option value="true" ${p.stock ? 'selected' : ''}>Tersedia</option>
+                                <option value="false" ${!p.stock ? 'selected' : ''}>Habis</option>
+                            </select><br><br>
+                            Ganti Gambar: <input type="file" onchange="upImg(${p.id}, this)">
+                        </div>
+                    </div>`;
+            });
+            localStorage.setItem('dhara_v11', JSON.stringify(db));
+        }
+
+        // Fitur Jam Operasional
+        function checkJam() {
+            const jam = new Date().getHours();
+            const statusEl = document.getElementById('status-toko');
+            const btnOrder = document.getElementById('btn-text-order');
+            
+            if (jam >= 21 || jam < 6) {
+                statusEl.innerText = "● TUTUP (Buka 06:00)";
+                statusEl.style.color = "var(--danger)";
+                btnOrder.innerText = "TOKO TUTUP";
+                btnOrder.style.background = "#ddd";
+                return false;
+            } else {
+                statusEl.innerText = "● BUKA SEKARANG";
+                statusEl.style.color = "var(--success)";
+                return true;
+            }
+        }
+
+        // CRUD Functions
+        function openAdmin() { if(prompt("Sandi Admin:") === "DHA'RA123") document.getElementById('admin-panel').style.display='block'; }
+        function closeAdmin() { document.getElementById('admin-panel').style.display='none'; }
+        
+        function addProduct() {
+            const n = document.getElementById('new-name').value;
+            const p = parseInt(document.getElementById('new-price').value);
+            if(!n || !p) return alert("Lengkapi data!");
+            db.push({ id: Date.now(), name: n, price: p, img: "https://via.placeholder.com/150", stock: true });
+            render();
+        }
+
+        function upPrice(id, v) { db=db.map(p=>p.id===id?{...p, price:parseInt(v)}:p); render(); }
+        function upStock(id, v) { db=db.map(p=>p.id===id?{...p, stock: (v === 'true')}:p); render(); }
+        function delProduct(id) { if(confirm("Hapus barang?")) { db=db.filter(p=>p.id!==id); render(); } }
+        
+        function upImg(id, input) { 
+            const reader = new FileReader();
+            reader.onload = (e) => { db=db.map(p=>p.id===id?{...p, img:e.target.result}:p); render(); };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        // Cart Functions
+        function add(id) {
+            const item = db.find(p=>p.id===id);
+            cart.push(item);
+            document.getElementById('cart-bar').style.display = 'flex';
+            document.getElementById('c-qty').innerText = cart.length + " Barang";
+            document.getElementById('c-total').innerText = "Rp " + cart.reduce((a,b)=>a+b.price,0).toLocaleString('id-ID');
+        }
+
+        function orderNow() {
+            if(!checkJam()) return alert("Toko sudah tutup, Min Dhara sedang istirahat. Pesan lagi besok pagi ya!");
+            const n = document.getElementById('c-name').value;
+            const a = document.getElementById('c-addr').value;
+            if(!n || !a) return alert("Isi Nama & Alamat!");
+
+            let msg = `*PESANAN TOKO DHARA*%0A━━━━━━━━━━━━━━━%0A👤 *Nama:* ${n}%0A📍 *Alamat:* ${a}%0A%0A*DAFTAR BELANJA:*%0A`;
+            const sum = cart.reduce((acc, curr) => { acc[curr.name] = (acc[curr.name] || 0) + 1; return acc; }, {});
+            for (const [k, v] of Object.entries(sum)) { msg += `✅ ${k} (x${v})%0A`; }
+            msg += `%0A💰 *TOTAL: Rp ${cart.reduce((a,b)=>a+b.price,0).toLocaleString('id-ID')}*%0A━━━━━━━━━━━━━━━%0A*Mohon segera dikirim ya Min!*`;
+            
+            window.open(`https://wa.me/628567165265?text=${msg}`);
+        }
+
+        setInterval(checkJam, 60000); // Cek jam tiap menit
+        checkJam();
+        render();
+    </script>
+</body>
+</html>
